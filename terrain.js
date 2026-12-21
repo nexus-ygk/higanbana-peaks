@@ -105,12 +105,12 @@ function addKickers(list) {
   }
   treeCache.clear();
 }
-function kickerBump(x, z) {
+function kickerBump(x, z, cont) {
   let add = 0;
   for (const k of KICKERS) {
     const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz > k.r * k.r) continue;
     const u = dx * k.fx + dz * k.fz + k.len, v = Math.abs(dx * k.fz - dz * k.fx); // u: 0 at the start, len at the lip (the kicker's x,z)
-    if (u < 0 || u > k.len || v > k.w) continue;
+    if (u < 0 || u > k.len + (cont ? 2 : 0) || v > k.w) continue;
     const s = u / k.len; add = Math.max(add, k.h * s * s * sstep(k.w, k.w - 1.2, v));
   }
   return add;
@@ -119,8 +119,11 @@ function kickerBump(x, z) {
 // ---------------------------------------------------------------- height, normal, surface
 function groundNoKick(x, z) { return carve(x, z, baseHeight(x, z)); }
 function height(x, z) { return groundNoKick(x, z) + (KICKERS.length ? kickerBump(x, z) : 0); }
+// on a kicker the slope is taken from the ramp continued past its lip, so the lip itself is never read as a wall
+const hCont = (x, z) => groundNoKick(x, z) + kickerBump(x, z, true);
 function normal(x, z, e) {
-  e = e || 1.5; const hx = height(x + e, z) - height(x - e, z), hz = height(x, z + e) - height(x, z - e);
+  const kick = KICKERS.length && kickerBump(x, z, true) > 0; e = e || (kick ? 0.5 : 1.5); const hf = kick ? hCont : height;
+  const hx = hf(x + e, z) - hf(x - e, z), hz = hf(x, z + e) - hf(x, z - e);
   const nx = -hx, ny = 2 * e, nz = -hz, l = Math.hypot(nx, ny, nz); return [nx / l, ny / l, nz / l];
 }
 const slopeOf = (n) => Math.acos(clamp(n[1], -1, 1)); // radians from flat
@@ -143,7 +146,7 @@ function biome(x, z, h, n) {
   const s = surface(x, z, h, n);
   if (s !== 'grass') return s;
   if (forestDensity(x, z, h) > 0.35) return 'forest';
-  const e = lakeE(x, z); if (e > 1.1 && e < 1.9 && fbm(x / 40, z / 40, 2, 91) > 0.55) return 'lily';
+  const e = lakeE(x, z); if (e > 1.12 && e < 1.7 && fbm(x / 30, z / 30, 2, 91) > 0.62) return 'lily';
   return 'grass';
 }
 function forestDensity(x, z, h) {

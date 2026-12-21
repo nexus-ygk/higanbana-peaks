@@ -49,7 +49,7 @@ const EVENTS = [
       { x: 20, z: -620, agl: 55, sport: 'wingsuit', r: 30 }, { x: 0, z: -330, agl: 30, sport: 'wingsuit', r: 32 }, { x: -20, z: -80, sport: 'bike', r: 30 }, { x: -60, z: 300, sport: 'bike' }, { x: -120, z: 700, sport: 'bike' }, { x: -190, z: 880, sport: 'bike' }] },
   { id: 'rocketline', name: 'Rocket Line', kind: 'race', sport: 'rocketwing', req: 20, reward: 1000, stars: [80, 68, 60], bots: 5,
     desc: 'Boost from the valley up over Higanbana Peak and across to Shiro Dome. Fuel refills while you glide.',
-    cp: [{ x: 200, z: 420, sport: 'rocketwing', agl: 60 }, { x: 150, z: 100, agl: 140, sport: 'rocketwing', r: 30 }, { x: 60, z: -400, agl: 220, sport: 'rocketwing', r: 32 }, { x: 0, z: -900, agl: 150, sport: 'rocketwing', r: 32 }, { x: 0, z: -1400, agl: 70, sport: 'rocketwing', r: 34 }, { x: 250, z: -1650, agl: 100, sport: 'rocketwing', r: 34 }, { x: 700, z: -1550, agl: 100, sport: 'rocketwing', r: 34 }, { x: 1000, z: -1150, agl: 110, sport: 'rocketwing', r: 45 }] },
+    cp: [{ x: 200, z: 420, sport: 'rocketwing', agl: 60 }, { x: 150, z: 100, agl: 140, sport: 'rocketwing', r: 30 }, { x: 60, z: -400, agl: 220, sport: 'rocketwing', r: 32 }, { x: 0, z: -900, agl: 150, sport: 'rocketwing', r: 32 }, { x: 0, z: -1400, agl: 70, sport: 'rocketwing', r: 34 }, { x: 250, z: -1650, agl: 100, sport: 'rocketwing', r: 34 }, { x: 700, z: -1550, agl: 100, sport: 'rocketwing', r: 34 }, { x: 1000, z: -1150, agl: 110, sport: 'rocketwing', r: 60 }] },
 ];
 const EV = {}; for (const e of EVENTS) EV[e.id] = e;
 

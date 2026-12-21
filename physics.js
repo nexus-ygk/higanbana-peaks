@@ -23,7 +23,7 @@ const FLY = { wingsuit: 1, paraglider: 1, rocketwing: 1 };
 // per-sport tuning. crr: rolling or snow friction by surface; mu: lateral grip by surface
 const P = {
   bike: { mass: 92, drag: 0.0042, tuck: 0.0034, crr: { dirt: 0.012, grass: 0.022, rock: 0.016, snow: 0.07, water: 0.6 }, mu: { dirt: 0.85, grass: 0.75, rock: 0.95, snow: 0.38, water: 0.2 },
-    push: 3.2, pushMax: 13, brake: 6.5, pop: [3.4, 5.6], absorb: 7.5, hard: 10.5, spin: 6.5, flip: 6.2, wheelbase: 1.12, yawMod: TAU },
+    push: 3.8, pushMax: 14, brake: 6.5, pop: [3.4, 5.6], absorb: 7.5, hard: 10.5, spin: 6.5, flip: 6.2, wheelbase: 1.12, yawMod: TAU },
   ski: { mass: 80, drag: 0.0046, tuck: 0.0024, crr: { snow: 0.034, dirt: 0.32, grass: 0.38, rock: 0.45, water: 0.6 }, mu: { snow: 0.92, dirt: 0.55, grass: 0.5, rock: 0.4, water: 0.2 },
     push: 2.3, pushMax: 7, brake: 4.6, pop: [3.0, 5.0], absorb: 9, hard: 12.5, spin: 8.2, flip: 6.4, sidecut: 15, yawMod: PI },
   snowboard: { mass: 78, drag: 0.0048, tuck: 0.0029, crr: { snow: 0.04, dirt: 0.34, grass: 0.4, rock: 0.48, water: 0.6 }, mu: { snow: 0.88, dirt: 0.5, grass: 0.45, rock: 0.38, water: 0.2 },
@@ -178,10 +178,14 @@ function airStep(r, inp, dt) {
   const spinIn = clamp(inp.spin != null ? inp.spin : inp.steer || 0, -1, 1);
   const flipIn = clamp(inp.flip != null ? inp.flip : (inp.throttle || 0) - (inp.brake || 0), -1, 1);
   const spinMax = S.spin * mod(r, 'spin', 1), flipMax = S.flip * mod(r, 'spin', 1);
-  r.spinRate = approach(r.spinRate, -spinIn * spinMax, dt * (spinIn ? 22 : 9));
-  r.flipRate = approach(r.flipRate, flipIn * flipMax, dt * (flipIn ? 18 : 10));
-  // with no flip input, the body settles toward the flight path so a plain jump lands clean
-  if (!flipIn) { const fp = Math.atan2(r.vy, Math.hypot(r.vx, r.vz)) * 0.6; const k = Math.abs(r.flipRate) < 1.5 ? dt * 2.2 : 0; r.pitch += wrap(fp - r.pitch) * k; }
+  // with the stick released, the rider finishes the rotation toward the nearest orientation that lands (within 100 degrees),
+  // otherwise the rotation dies away; held input spins and flips at the sport's rate
+  const hsA = Math.hypot(r.vx, r.vz), velYaw = Math.atan2(r.vx, r.vz), yMod = S.yawMod;
+  if (spinIn) r.spinRate = approach(r.spinRate, -spinIn * spinMax, dt * 22);
+  else if (hsA > 2) { let rem = wrap(velYaw - r.yaw); if (yMod === PI && Math.abs(rem) > PI / 2) rem = wrap(rem + PI); r.spinRate = Math.abs(rem) < 1.75 ? clamp(rem * 7, -spinMax, spinMax) : approach(r.spinRate, 0, dt * 9); }
+  else r.spinRate = approach(r.spinRate, 0, dt * 9);
+  if (flipIn) r.flipRate = approach(r.flipRate, flipIn * flipMax, dt * 18);
+  else { const gp = groundPitch(r); const rem = wrap(gp - r.pitch); r.flipRate = Math.abs(rem) < 1.75 ? clamp(rem * 5, -flipMax, flipMax) : approach(r.flipRate, 0, dt * 6); }
   r.yaw = wrap(r.yaw + r.spinRate * dt); r.pitch += r.flipRate * dt; r.spinAcc += r.spinRate * dt; r.flipAcc += r.flipRate * dt;
   r.roll = approach(r.roll, 0, dt * 2); r.lean = approach(r.lean, 0, dt * 3);
   // grabs

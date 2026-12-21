@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Higanbana Peaks v1.0.0</title>
+<meta name="description" content="Higanbana Peaks: a free open-world mountain sports game in the browser by w8eyzzz, with a PS2-era look. Mountain bike, ski, snowboard, wingsuit, paraglider and rocket wing on one 4 km mountain, with tricks and combos, races, trick events, a 20-rider mass start, ghosts, a career with gear and outfits, and online rooms. In-game credits only.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eee;user-select:none}
+canvas#c{position:fixed;inset:0;display:block;image-rendering:pixelated}
+.btn{background:linear-gradient(#3a1820,#1c0a10);border:1px solid #ff4a62;color:#ffe8ec;padding:8px 16px;border-radius:3px;cursor:pointer;font:600 14px system-ui;letter-spacing:.3px}
+.btn:hover{background:linear-gradient(#5a2030,#2c0e18);border-color:#fff}.btn.big{font-size:17px;padding:11px 24px;text-align:left}.btn.sm{padding:3px 10px;font-size:12px}.btn:disabled{opacity:.4;cursor:default}.btn.on{background:#7a1a2a;border-color:#fff}
+#title{position:fixed;inset:0;display:none;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:7vw;background:linear-gradient(90deg,rgba(20,0,6,.72),rgba(0,0,0,0) 60%)}
+#title h1{margin:0;font:italic 900 70px/0.95 "Trebuchet MS","Arial Black",system-ui;color:#fff;letter-spacing:1px;text-shadow:0 0 16px #ff2a4a,4px 4px 0 #3a0010}
+#title h1 span{display:block;font-size:96px;color:#ffffff;text-shadow:0 0 16px #9ad8ff,4px 4px 0 #10304a}
+#title .sub{color:#ffd0d8;margin:10px 0 24px;letter-spacing:5px;text-transform:uppercase;font-size:13px}
+#titleBtns{display:flex;flex-direction:column;gap:7px;width:320px}
+#titleInfo{margin-top:14px;color:#ecc;font-size:12px;max-width:440px;text-shadow:0 1px 2px #000}
+#ver{position:fixed;right:10px;bottom:8px;color:#dbb;font-size:11px;text-shadow:0 1px 2px #000}
+.panel{background:rgba(16,8,12,.95);border:1px solid #ff4a62;border-radius:4px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(700px,94vw);max-height:90vh;overflow:auto;z-index:20}
+#modal h2,#modal h3{margin:6px 0 10px;color:#ffd0d8}#modal h3{font-size:15px;margin-top:14px}#modal h2 small,#modal h3 small{color:#caa;font-weight:400;font-size:12px}
+#modal .mb{display:flex;flex-direction:column;gap:6px;width:280px}
+.small{color:#cbb;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.row>span:first-child{color:#dcc}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#201218;border:1px solid #432630;border-radius:3px;padding:7px 10px;margin:4px 0}.item.locked{opacity:.55}
+.item b{color:#fff}.item small{color:#bab}.item .r{text-align:right;white-space:nowrap}.price{color:#80ff9a;font-weight:700;margin-right:8px}.owned{color:#7ff0ff}
+.st{color:#ffd040;letter-spacing:1px}.st i{color:rgba(255,255,255,.2);font-style:normal}.bigst{font-size:34px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:2px;border:1px solid #000;margin-right:8px;vertical-align:middle}
+.res{font:italic 900 36px "Trebuchet MS",system-ui;color:#fff}.code{font:900 24px monospace;color:#ffd040;letter-spacing:3px}
+table.tb{border-collapse:collapse;width:100%;margin-top:8px}.tb td{padding:3px 6px;border-bottom:1px solid #352028;font-size:13px}.tb tr.me td{color:#ffd040;font-weight:700}
+input[type=text],select{background:#0c0608;border:1px solid #7a4a58;color:#eee;padding:5px 8px;border-radius:3px}.sl{width:170px;vertical-align:middle}
+.mapwrap{text-align:center}#bigmap{width:min(560px,80vw);height:auto;image-rendering:pixelated;cursor:crosshair;border:1px solid #7a4a58}
+#hud{position:fixed;inset:0;display:none;pointer-events:none;text-shadow:0 1px 2px #000,0 0 6px #000}
+#speedo{position:fixed;right:18px;bottom:16px;text-align:right}#spd{font:italic 900 34px "Trebuchet MS",system-ui;color:#fff}#alt{font-size:12px;color:#dde}#area{font:italic 700 15px "Trebuchet MS",system-ui;color:#ffd0d8}
+#sports{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px}.sp{white-space:nowrap;background:rgba(0,0,0,.5);border:1px solid #533;border-radius:3px;padding:3px 8px;font-size:12px;color:#ccc}.sp.on{border-color:#ff4a62;color:#fff;background:rgba(120,20,40,.7)}.sp.lock{opacity:.35}
+#mini{position:fixed;right:16px;top:14px;width:170px;height:170px}#cred{position:fixed;right:20px;top:190px;font-size:12px;color:#cfc}
+#evbox{position:fixed;left:18px;top:14px;background:rgba(0,0,0,.5);border-left:3px solid #ff4a62;padding:8px 12px;min-width:200px;display:none}.evn{font-weight:800;color:#ffd0d8}.evt{font:italic 900 28px "Trebuchet MS",system-ui;color:#fff}.evs{font-size:12px;color:#cbb}
+#notes{position:fixed;left:18px;top:150px;display:flex;flex-direction:column;gap:4px;max-width:420px}.note{background:rgba(0,0,0,.65);padding:5px 10px;border-radius:3px;font-size:13px;animation:nin .2s}
+@keyframes nin{from{opacity:0;transform:translateX(-10px)}}
+#land{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}#land b{display:block;font:italic 900 40px "Trebuchet MS",system-ui;letter-spacing:2px}#land small{font:600 15px system-ui;color:#fff}
+#big{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:5}#big b{display:block;font:italic 900 64px "Trebuchet MS",system-ui;text-shadow:0 0 18px currentColor,3px 3px 0 #000}#big small{font:600 18px system-ui;color:#fff;text-shadow:0 2px 3px #000}
+#combo{position:fixed;left:50%;top:12%;transform:translateX(-50%);text-align:center;transition:opacity .2s;white-space:nowrap}#combo b{font:italic 900 30px "Trebuchet MS",system-ui;color:#ffd040}#combo small{font-size:13px;color:#fff}
+#hint{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);font-size:14px;color:#fff}#hint b{color:#ffd040}
+#fuel{position:fixed;right:18px;bottom:96px;width:150px;height:8px;background:rgba(0,0,0,.6);border:1px solid #000;display:none}#fuel i{display:block;height:100%;background:linear-gradient(90deg,#ff8020,#ffd040)}
+.nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font:16px/1.5 system-ui;background:#000;z-index:99999}
+#loading{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;font:italic 800 26px "Trebuchet MS",system-ui;color:#ff8a9a;z-index:50}
+</style></head><body>
+<noscript><p style="color:#fff;font:16px system-ui;padding:24px">Higanbana Peaks needs JavaScript turned on.</p></noscript>
+<canvas id="c"></canvas>
+<div id="loading">Loading the mountain...</div>
+<div id="title"><h1>HIGANBANA<span>PEAKS</span></h1><div class="sub">open-world mountain sports</div><div id="titleBtns"></div><div id="titleInfo"></div></div>
+<div id="hud">
+  <canvas id="mini" width="170" height="170"></canvas><div id="cred"></div>
+  <div id="evbox"></div><div id="notes"></div><div id="combo"></div><div id="land"></div><div id="hint"></div>
+  <div id="speedo"><div id="area"></div><div id="spd"></div><div id="alt"></div></div><div id="fuel"><i></i></div>
+  <div id="sports"></div>
+</div>
+<div id="big"><b></b><small></small></div>
+<div id="modal" class="panel"></div>
+<div id="ver">Higanbana Peaks v1.0.0 · by w8eyzzz · in-game credits only</div>
+<script src="vendor/three.min.js"></script>
+<script src="terrain.js"></script><script src="physics.js"></script><script src="tricks.js"></script><script src="bots.js"></script><script src="data.js"></script><script src="events.js"></script><script src="ragdoll.js"></script>
+<script src="audio.js"></script><script src="render.js"></script><script src="net.js"></script><script src="game.js"></script><script src="ui.js"></script><script src="online.js"></script>
+<script>window.HP && window.HP.boot();</script>
+</body></html>
