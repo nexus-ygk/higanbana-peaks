@@ -160,7 +160,7 @@ function treeCheck(r, ox, oz) {
 }
 function takeoff(r, v) {
   setV(r, v); r.ground = false; r.air = 0; r.spinAcc = 0; r.flipAcc = 0; r.spinRate = 0; r.flipRate = 0; r.grab = 0; r.grabT = 0; r.grabs = []; r.airMaxH = 0;
-  r.startY = r.y; r.pitch = groundPitch(r, v); r.prox = 0;
+  r.startY = r.y; r.pitch = groundPitch(r, v); r.prox = 0; r.spinArm = false; r.flipArm = false;
   emit(r, { t: 'takeoff', speed: r.speed });
 }
 // the slope's pitch along the direction of travel (negative = downhill)
@@ -175,8 +175,12 @@ function airStep(r, inp, dt) {
   const S = P[r.sport];
   r.air += dt;
   // rotation: steer spins, throttle/brake flips (W = front flip, S = back flip). Released input keeps a little momentum.
-  const spinIn = clamp(inp.spin != null ? inp.spin : inp.steer || 0, -1, 1);
-  const flipIn = clamp(inp.flip != null ? inp.flip : (inp.throttle || 0) - (inp.brake || 0), -1, 1);
+  // input still held from the ground (steering a carve, holding a tuck) only counts once you let go and press it again
+  // in the air, so bumps and long jumps taken in a tuck never turn into accidental flips
+  let spinIn = clamp(inp.spin != null ? inp.spin : inp.steer || 0, -1, 1);
+  let flipIn = clamp(inp.flip != null ? inp.flip : (inp.throttle || 0) - (inp.brake || 0), -1, 1);
+  if (!spinIn) r.spinArm = true; if (!flipIn) r.flipArm = true;
+  if (!r.spinArm) spinIn = 0; if (!r.flipArm) flipIn = 0;
   const spinMax = S.spin * mod(r, 'spin', 1), flipMax = S.flip * mod(r, 'spin', 1);
   // with the stick released, the rider finishes the rotation toward the nearest orientation that lands (within 100 degrees),
   // otherwise the rotation dies away; held input spins and flips at the sport's rate

@@ -61,7 +61,7 @@ function onResize() {
 }
 HP.applySettings = () => {
   const s = HP.settings; onResize(); if (camera) { camera.far = 4600; camera.updateProjectionMatrix(); }
-  if (scene && scene.fog) scene.fog.density = 1.15 / s.draw;
+  if (scene && scene.fog) scene.fog.density = 0.85 / s.draw;
   A.setVolumes(s.master, s.sfx, s.music); HP.writeSettings();
 };
 function renderFrame() {
@@ -227,7 +227,7 @@ function updateCamera(dt) {
 }
 // title screen: a slow orbit around the summit
 let titleT = 0;
-function titleCamera(dt) { titleT += dt * 0.04; const R = 900; camera.position.set(Math.sin(titleT) * R, 1150, -1350 + Math.cos(titleT) * R); camera.lookAt(0, 760, -1250); }
+function titleCamera(dt) { titleT += dt * 0.03; const a = 0.5 + Math.sin(titleT) * 0.6; camera.position.set(Math.sin(a) * 1500, 520, 300 + Math.cos(a) * 900); camera.lookAt(0, 520, -1100); }
 
 // ---------------------------------------------------------------- HUD
 const hud = { t: 0, feed: [] };
@@ -345,7 +345,7 @@ function tick(rdt) {
       if (evAcc >= 1 / 60) { evAcc -= 1 / 60; if (HP.ev && !HP.ev.done) handleEvOut(HP.ev.s.step(1 / 60, rag ? null : rider)); stepAmbient(1 / 60); }
     }
     if (acc > STEP * 40) acc = 0;
-    if (HP.crash && (HP.crash.t > 2.4 || (rag && rag.settled && HP.crash.t > 1.2))) HP.autoRecover();
+    if (HP.crash && !HP.holdCrash && (HP.crash.t > 2.4 || (rag && rag.settled && HP.crash.t > 1.2))) HP.autoRecover();
   }
   // visuals
   const r = rider; const pedal = r.ground && r.sport === 'bike' && HP.lastInput && HP.lastInput.throttle > 0;
